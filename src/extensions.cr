@@ -264,7 +264,11 @@ class Unibilium
       @term
     end
 
+    # Drops the cached index and retained values, and forgets the database
+    # pointer. Called by `Unibilium#destroy`, which frees the database itself;
+    # keeping the pointer would let later calls access freed memory.
     def destroy
+      @term = LibUnibilium::Terminfo.null
       @saved_cap_extensions.try &.clear
       @saved_ext_strings.try &.clear
     end

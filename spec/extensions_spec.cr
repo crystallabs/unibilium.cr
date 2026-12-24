@@ -168,6 +168,13 @@ describe Unibilium::Extensions do
     String.new(ext.get_str("new")).should eq "fresh-value"
   end
 
+  it "does not keep a pointer to the destroyed database" do
+    term = Unibilium.dummy
+    term.extensions.add("cap", 1)
+    term.destroy
+    term.extensions.to_unsafe.null?.should be_true
+  end
+
   it "does not add twice" do
     ext = get_dummy_extension
     ext.add("my_cap", 0).should be_true
