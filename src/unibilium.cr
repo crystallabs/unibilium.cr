@@ -152,13 +152,12 @@ class Unibilium
     ptr.null? ? nil : String.new(ptr)
   end
 
-  # Sets the terminal name.
-  #
   # `unibi_set_name` stores the pointer without copying, so the `String` backing
   # it must be kept reachable; otherwise it could be collected and `#name` would
   # read freed memory.
   @save_name : String?
 
+  # Sets the terminal name.
   def name=(name : String)
     @save_name = name
     LibUnibilium.set_name(self, name)
@@ -182,6 +181,9 @@ class Unibilium
     ary
   end
 
+  @save_aliases : Array(LibC::Char*)?
+  @save_alias_strings : Array(String)?
+
   # Sets the aliases.
   #
   # ```
@@ -190,9 +192,6 @@ class Unibilium
   #   t.aliases # => ["vt100", "vt100-am"]
   # end
   # ```
-  @save_aliases : Array(LibC::Char*)?
-  @save_alias_strings : Array(String)?
-
   def aliases=(aliases : Array(String))
     # unibi_set_aliases expects a NULL-terminated array and stores the pointer
     # without copying, so the array (and the strings it points into) must be
