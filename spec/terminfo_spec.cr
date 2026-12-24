@@ -171,6 +171,30 @@ describe Unibilium do
     end
   end
 
+  it "raises for enum sentinels instead of aborting in the C library" do
+    Unibilium.with_dummy do |t|
+      {% for id in %w[Boolean::Boolean_begin Boolean::Boolean_end_ Numeric::Numeric_begin_ Numeric::Numeric_end_ String::String_begin_ String::String_end_] %}
+        expect_raises(Unibilium::Error) { t.name_for Unibilium::Entry::{{ id.id }} }
+        expect_raises(Unibilium::Error) { t.short_name_for Unibilium::Entry::{{ id.id }} }
+        expect_raises(Unibilium::Error) { t.get? Unibilium::Entry::{{ id.id }} }
+      {% end %}
+      expect_raises(Unibilium::Error) { t.set Unibilium::Entry::Boolean::Boolean_end_, true }
+      expect_raises(Unibilium::Error) { t.set Unibilium::Entry::Numeric::Numeric_end_, 1 }
+      expect_raises(Unibilium::Error) { t.set Unibilium::Entry::String::String_end_, "x" }
+    end
+  end
+
+  it "accepts the first and last option of each type" do
+    Unibilium.with_dummy do |t|
+      t.name_for(Unibilium::Entry::Boolean::Auto_left_margin).should eq "auto_left_margin"
+      t.name_for(Unibilium::Entry::Boolean::Return_does_clr_eol).should eq "return_does_clr_eol"
+      t.name_for(Unibilium::Entry::Numeric::Columns).should eq "columns"
+      t.name_for(Unibilium::Entry::Numeric::Number_of_function_keys).should eq "number_of_function_keys"
+      t.name_for(Unibilium::Entry::String::Back_tab).should eq "back_tab"
+      t.name_for(Unibilium::Entry::String::Box_chars_1).should eq "box_chars_1"
+    end
+  end
+
   describe "(de)serialization" do
     it "#dump & .from_slice" do
       dummy_term = Unibilium.dummy

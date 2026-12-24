@@ -66,10 +66,14 @@ class Unibilium
         LibUnibilium.count_ext_{{ raw_type.id }}(self)
       end
 
-      # `unibi_get_ext_{{ raw_type.id }}_name` returns NULL when _i_ is out of range
-      # (>= `count_{{ raw_type.id }}`). This returns a non-nil `String` (used as a
-      # capability-index key), so raise instead of dereferencing NULL.
+      # Returns the name of the extended {{ raw_type.id }} capability at index _i_,
+      # raising if _i_ is out of range (>= `count_{{ raw_type.id }}`).
+      #
+      # The range is checked here because `unibi_get_ext_{{ raw_type.id }}_name`
+      # asserts it, aborting the process unless the library was built with
+      # `NDEBUG` (in which case it returns NULL).
       def get_{{ raw_type.id }}_name(i)
+        raise Error.new "No extended {{ raw_type.id }} capability name at index #{i}" unless 0 <= i < count_{{ raw_type.id }}
         Unibilium.string_or_raise(LibUnibilium.get_ext_{{ raw_type.id }}_name(self, i)) { "No extended {{ raw_type.id }} capability name at index #{i}" }
       end
 

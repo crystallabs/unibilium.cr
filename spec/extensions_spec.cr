@@ -175,6 +175,16 @@ describe Unibilium::Extensions do
     term.extensions.to_unsafe.null?.should be_true
   end
 
+  it "raises for an out-of-range name index" do
+    ext = get_dummy_extension
+    ext.add("cap", 1)
+    ext.get_num_name(0).should eq "cap"
+    expect_raises(Unibilium::Error) { ext.get_num_name(1) }
+    expect_raises(Unibilium::Error) { ext.get_num_name(-1) }
+    expect_raises(Unibilium::Error) { ext.get_bool_name(0) }
+    expect_raises(Unibilium::Error) { ext.get_str_name(0) }
+  end
+
   it "does not add twice" do
     ext = get_dummy_extension
     ext.add("my_cap", 0).should be_true

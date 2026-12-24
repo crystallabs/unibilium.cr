@@ -209,18 +209,34 @@ class Unibilium
     LibUnibilium.set_aliases(self, saved)
   end
 
+  {% for enum_type, first in {:Boolean => :Boolean_begin, :Numeric => :Numeric_begin_, :String => :String_begin_} %}
+    # Raises unless _id_ is an actual {{ enum_type.id }} option, rather than one of
+    # the enum's begin/end sentinels or an arbitrary integer cast to the enum.
+    #
+    # libunibilium asserts this, so without the check a bad id would abort the
+    # whole process (or, in an `NDEBUG` build, yield a bogus value).
+    private def check_id(id : Entry::{{ enum_type.id }}) : Nil
+      unless Entry::{{ enum_type.id }}::{{ first.id }} < id < Entry::{{ enum_type.id }}::{{ enum_type.id }}_end_
+        raise Error.new "Invalid {{ enum_type.id }} option #{id}"
+      end
+    end
+  {% end %}
+
   # Gets the value of Boolean option _id_.
   def get?(id : Entry::Boolean)
+    check_id id
     LibUnibilium.get_bool(self, id) != 0
   end
 
   # Gets the value of Numeric option _id_.
   def get?(id : Entry::Numeric)
+    check_id id
     LibUnibilium.get_num(self, id)
   end
 
   # Gets the value of String option _id_.
   def get?(id : Entry::String)
+    check_id id
     v = LibUnibilium.get_str(self, id)
     v.null? ? nil : v
   end
@@ -262,11 +278,14 @@ class Unibilium
   def set(id, value)
     case id
     when Entry::Boolean
+      check_id id
       LibUnibilium.set_bool(self, id, value ? 1 : 0)
     when Entry::String
+      check_id id
       (@save_strings ||= {} of Entry::String => String)[id] = value
       LibUnibilium.set_str(self, id, value)
     when Entry::Numeric
+      check_id id
       LibUnibilium.set_num(self, id, value)
     else
       raise ArgumentError.new "Unsupported id type #{id.class}"
@@ -282,18 +301,17 @@ class Unibilium
   {% for raw_type, enum_type in {:bool => :Boolean, :num => :Numeric, :str => :String} %}
 		# Gets the full name for the {{ enum_type.id }} option _id_.
 		#
-		# `unibi_name_{{ raw_type.id }}` returns NULL for an out-of-range id (e.g. the
-		# enum's `_begin`/`_end_` sentinels). The method's contract is a non-nil
-		# `String`, so raise rather than dereference NULL.
+		# Raises for an out-of-range id (e.g. the enum's `_begin`/`_end_` sentinels).
 		def name_for(id : Entry::{{ enum_type.id }})
+			check_id id
 			Unibilium.string_or_raise(LibUnibilium.{{ raw_type.id }}_get_name(id)) { "No name for {{ enum_type.id }} option #{id}" }
 		end
 
 		# Gets the short name for the {{ enum_type.id }} option _id_.
 		#
-		# As with `#name_for`, `unibi_short_name_{{ raw_type.id }}` returns NULL for an
-		# out-of-range id; raise rather than dereference NULL.
+		# As with `#name_for`, raises for an out-of-range id.
 		def short_name_for(id : Entry::{{ enum_type.id }})
+			check_id id
 			Unibilium.string_or_raise(LibUnibilium.{{ raw_type.id }}_get_short_name(id)) { "No short name for {{ enum_type.id }} option #{id}" }
 		end
 	{% end %}
