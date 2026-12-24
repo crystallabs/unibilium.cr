@@ -3,7 +3,7 @@ require "./lib_unibilium"
 class Unibilium
   VERSION_MAJOR    = 2
   VERSION_MINOR    = 2
-  VERSION_REVISION = 0
+  VERSION_REVISION = 1
   VERSION          = [VERSION_MAJOR, VERSION_MINOR, VERSION_REVISION].join '.'
 
   getter extensions
