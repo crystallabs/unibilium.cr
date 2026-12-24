@@ -28,8 +28,8 @@ module X
             puts %(        def #{name}; v = @parent.get(::Unibilium::Entry::#{group.capitalize}::#{entry[1].capitalize}); v = nil if v < 0; v.not_nil! end)
             puts %(        def #{name}?; v = @parent.get?(::Unibilium::Entry::#{group.capitalize}::#{entry[1].capitalize}); v = nil if v < 0; v end)
           else
-            puts %(        def #{name}(*args); @parent.get(::Unibilium::Entry::#{group.capitalize}::#{entry[1].capitalize}).try { |v| String.new(@parent.run(v, *args)) } end)
-            puts %(        def #{name}?(*args); @parent.get?(::Unibilium::Entry::#{group.capitalize}::#{entry[1].capitalize}).try { |v| String.new(@parent.run(v, *args)) } end)
+            puts %(        def #{name}(*args); @parent.get(::Unibilium::Entry::#{group.capitalize}::#{entry[1].capitalize}).try { |v| @parent.run_string(v, *args) } end)
+            puts %(        def #{name}?(*args); @parent.get?(::Unibilium::Entry::#{group.capitalize}::#{entry[1].capitalize}).try { |v| @parent.run_string(v, *args) } end)
           end
         end
       end

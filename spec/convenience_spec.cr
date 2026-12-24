@@ -44,6 +44,12 @@ describe Unibilium do
     x.value.cursor_address(10, 20).should eq String.new Bytes[27, 91, 49, 49, 59, 50, 49, 72]
   end
 
+  it "returns string values longer than the stack buffer" do
+    x = Unibilium.dummy
+    x.set(Unibilium::Entry::String::Label_on, "#{"x" * 300}%i%p1%d")
+    x.value.label_on(5).should eq "#{"x" * 300}6"
+  end
+
   it "has working alias methods" do
     x = Unibilium.dummy
     x.entry.ceol_standout_glitch.should eq Unibilium::Entry::Boolean::Ceol_standout_glitch

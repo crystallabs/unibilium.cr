@@ -349,6 +349,20 @@ class Unibilium
   # the result). In allocation-sensitive hot loops (e.g. per-cell rendering),
   # prefer `#format`, which writes straight to an `IO` with no heap allocation.
   def run(format, *args)
+    run_slice(format, *args, &.dup)
+  end
+
+  # Like `#run`, but returns a `String`, built directly from the output without
+  # an intermediate `Bytes`. Used by `ValueMethods`.
+  protected def run_string(format, *args) : String
+    run_slice(format, *args) { |slice| String.new slice }
+  end
+
+  # Formats string and yields the output as a slice.
+  #
+  # The slice may point into this method's stack frame, so the block must copy
+  # whatever it wants to keep.
+  private def run_slice(format, *args, &)
     # `unibi_run` evaluates the format against this parameter vector *in place*:
     # operators such as %i (increments the first two parameters) mutate the
     # array, and even a too-small buffer is fully evaluated before the required
@@ -360,9 +374,8 @@ class Unibilium
     set_params(base.to_unsafe, args)
 
     # Terminfo sequences are almost always short (cursor moves, colors,
-    # attributes), so format first into a stack buffer and touch the heap only
-    # for the exact-length result: a typical call allocates just `len` bytes
-    # instead of a fixed-size heap buffer.
+    # attributes), so format first into a stack buffer: in a typical call the
+    # only heap allocation is the caller's exact-length copy of the output.
     #
     # Value copy: `unibi_run` mutates `param` in place (e.g. %i increments the
     # first parameters), so each attempt works on a fresh copy, leaving `base`
@@ -373,9 +386,7 @@ class Unibilium
     if len == LibC::SizeT::MAX
       raise Error.new "Cannot format string."
     elsif len <= stack.size
-      result = Bytes.new len
-      stack.to_unsafe.copy_to(result.to_unsafe, len)
-      result
+      yield stack.to_unsafe.to_slice(len)
     else
       # Rare: output larger than the stack buffer. Allocate exactly the
       # required size and re-run from a pristine parameter copy (the first
@@ -384,7 +395,7 @@ class Unibilium
       param = base
       len = LibUnibilium.run(format, param, buffer, buffer.size)
       raise Error.new "Cannot format string." if len == LibC::SizeT::MAX
-      buffer[0, len]
+      yield buffer[0, len]
     end
   end
 
