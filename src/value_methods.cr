@@ -1645,6 +1645,14 @@ class Unibilium
       v = @parent.get?(::Unibilium::Entry::Numeric::Magic_cookie_glitch_ul); v = nil if v < 0; v
     end
 
+    def _OTug
+      v = @parent.get(::Unibilium::Entry::Numeric::Magic_cookie_glitch_ul); v = nil if v < 0; v.not_nil!
+    end
+
+    def _OTug?
+      v = @parent.get?(::Unibilium::Entry::Numeric::Magic_cookie_glitch_ul); v = nil if v < 0; v
+    end
+
     def _UTug
       v = @parent.get(::Unibilium::Entry::Numeric::Magic_cookie_glitch_ul); v = nil if v < 0; v.not_nil!
     end
@@ -10578,6 +10586,14 @@ class Unibilium
     end
 
     def backspace_if_not_bs?(*args)
+      @parent.get?(::Unibilium::Entry::String::Backspace_if_not_bs).try { |v| String.new(@parent.run(v, *args)) }
+    end
+
+    def _OTbc(*args)
+      @parent.get(::Unibilium::Entry::String::Backspace_if_not_bs).try { |v| String.new(@parent.run(v, *args)) }
+    end
+
+    def _OTbc?(*args)
       @parent.get?(::Unibilium::Entry::String::Backspace_if_not_bs).try { |v| String.new(@parent.run(v, *args)) }
     end
 

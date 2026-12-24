@@ -8853,6 +8853,14 @@ class Unibilium
       @parent.get?(::Unibilium::Entry::String::Backspace_if_not_bs).try { |v| @parent.format @parent.io, v, *args }
     end
 
+    def _OTbc(*args)
+      @parent.get(::Unibilium::Entry::String::Backspace_if_not_bs).try { |v| @parent.format @parent.io, v, *args }
+    end
+
+    def _OTbc?(*args)
+      @parent.get?(::Unibilium::Entry::String::Backspace_if_not_bs).try { |v| @parent.format @parent.io, v, *args }
+    end
+
     def other_non_function_keys(*args)
       @parent.get(::Unibilium::Entry::String::Other_non_function_keys).try { |v| @parent.format @parent.io, v, *args }
     end

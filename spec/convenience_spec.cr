@@ -71,6 +71,10 @@ describe Unibilium do
     x.set(x.entry._OTbs, true)
     x.value._OTbs.should be_true
 
+    x.entry._OTug.should eq Unibilium::Entry::Numeric::Magic_cookie_glitch_ul
+    x.entry._UTug.should eq Unibilium::Entry::Numeric::Magic_cookie_glitch_ul
+    x.entry._OTbc.should eq Unibilium::Entry::String::Backspace_if_not_bs
+
     x.entry._DC.should eq Unibilium::Entry::String::Parm_dch
     x.set(x.entry._DC, "\e[%p1%dP")
     x.value._DC(3).should eq "\e[3P"
